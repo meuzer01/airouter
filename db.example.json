@@ -1,0 +1,17 @@
+{
+  "users": [
+    {
+      "name": "Etudiant Exemple 1",
+      "apiKey": "KEY_exemple_0000001",
+      "tokenLimit": 200000,
+      "tokenUsed": 0
+    },
+    {
+      "name": "Etudiant Exemple 2",
+      "apiKey": "KEY_exemple_0000002",
+      "tokenLimit": 200000,
+      "tokenUsed": 12345
+    }
+  ],
+  "lastQuotaReset": "2026-01-02T19:00:00.000Z"
+}

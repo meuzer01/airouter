@@ -1,0 +1,35 @@
+# Service systemd pour serveuria
+# A copier dans /etc/systemd/system/serveuria.service
+[Unit]
+Description=serveuria - routeur IA a quotas pour les etudiants
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=serveuria
+Group=serveuria
+WorkingDirectory=/opt/serveuria
+ExecStart=/usr/bin/node --env-file=/opt/serveuria/.env /opt/serveuria/server.js
+
+# Heure francaise : indispensable pour la remise a zero du vendredi 20h
+# (les VPS sont souvent regles en UTC).
+Environment=TZ=Europe/Paris
+Environment=NODE_ENV=production
+
+# Fichiers crees par le service (db.json, qui contient les clefs) lisibles par lui seul
+UMask=0077
+
+# Redemarrage automatique en cas de plantage
+Restart=always
+RestartSec=5
+
+# Durcissement : le service ne peut ecrire que dans son dossier
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/serveuria
+
+[Install]
+WantedBy=multi-user.target

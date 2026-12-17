@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Users - Serveur IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --panel: rgba(15, 23, 42, 0.72);
+      --panel-strong: rgba(15, 23, 42, 0.92);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --brand: #22d3ee;
+      --brand-2: #14b8a6;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(34, 211, 238, 0.24), transparent 60%),
+        radial-gradient(1000px 500px at 90% 0%, rgba(20, 184, 166, 0.18), transparent 55%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(8px);
+      animation: rise 550ms ease;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      animation: rise 700ms ease;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .card .value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+      animation: rise 850ms ease;
+    }
+
+    @media (min-width: 900px) {
+      .layout {
+        grid-template-columns: 340px 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.6);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: 1px solid var(--brand);
+      border-color: var(--brand);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .primary {
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      color: #062c2f;
+    }
+
+    .secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      background: rgba(2, 6, 23, 0.44);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(15, 23, 42, 0.85);
+      position: sticky;
+      top: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .ok { background: rgba(52, 211, 153, 0.2); color: var(--ok); }
+    .warn { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .danger { background: rgba(251, 113, 133, 0.2); color: var(--danger); }
+
+    .api-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      cursor: help;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: background-color 5s linear;
+    }
+
+    .api-key.pending {
+      background-color: rgba(34, 211, 238, 0.18);
+    }
+
+    .api-key.revealed {
+      background-color: rgba(34, 211, 238, 0.18);
+      color: var(--brand);
+      transition: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .actions button {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .edit { background: #0ea5e9; color: #082f49; }
+    .delete { background: #fb7185; color: #4c0519; }
+
+    .status {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .import-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .import-help {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .global-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    #csvFile {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+    }
+
+    .ia-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ia-head h2 { margin: 0; }
+
+    .ia-hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .ia-report {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      margin-top: 14px;
+    }
+
+    .ia-report:empty { display: none; }
+
+    .ia-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(2, 6, 23, 0.44);
+      min-width: 0;
+    }
+
+    .ia-item .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .ia-item .value {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .ia-item.wide { grid-column: 1 / -1; }
+    .ia-item .value.answer { font-weight: 400; font-style: italic; }
+
+    .ia-verdict {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .ia-verdict:empty { display: none; }
+    .ia-verdict.ok { background: rgba(52, 211, 153, 0.12); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .ia-verdict.slow { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .ia-verdict.ko { background: rgba(251, 113, 133, 0.12); color: var(--danger); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .ia-verdict.wait { background: rgba(34, 211, 238, 0.1); color: var(--brand); border: 1px solid rgba(34, 211, 238, 0.3); }
+
+    button:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Administration des etudiants</h1>
+      <p class="subtitle">Ajout, modification, suppression, et suivi des tokens utilises en temps reel.</p>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="panel">
+      <div class="ia-head">
+        <h2>Etat de l'IA (Oratio via romeogate)</h2>
+        <button class="primary" type="button" id="testIaBtn">Tester l'IA</button>
+      </div>
+      <p class="ia-hint">Envoie une petite question au modele avec la clef du serveur (non decomptee des quotas etudiants). A froid, le modele peut mettre plusieurs minutes a demarrer.</p>
+      <div class="ia-verdict" id="iaVerdict"></div>
+      <div class="ia-report" id="iaReport"></div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2>Gestion utilisateur</h2>
+        <form id="userForm">
+          <label>
+            Nom etudiant
+            <input id="name" name="name" required minlength="2" />
+          </label>
+          <label>
+            API key (laisser vide pour generation auto)
+            <input id="apiKey" name="apiKey" />
+          </label>
+          <label>
+            Limite de tokens par semaine
+            <input id="tokenLimit" name="tokenLimit" type="number" min="1" required />
+          </label>
+          <label>
+            Token utilises
+            <input id="tokenUsed" name="tokenUsed" type="number" min="0" value="0" required />
+          </label>
+          <div class="buttons">
+            <button class="primary" type="submit" id="submitBtn">Ajouter</button>
+            <button class="secondary" type="button" id="cancelBtn" hidden>Annuler edition</button>
+            <button class="secondary" type="button" id="refreshBtn">Actualiser</button>
+          </div>
+          <div class="import-box">
+            <p class="import-help">Import CSV:</p>
+            <input id="csvFile" type="file" accept=".csv,text/csv" />
+            <div class="buttons">
+              <button class="secondary" type="button" id="importBtn">Importer CSV</button>
+              <button class="secondary" type="button" id="downloadTemplateBtn">Telecharger modele CSV</button>
+            </div>
+          </div>
+          <div class="global-box">
+            <p class="import-help">Actions globales:</p>
+            <label>
+              Nouveau token limit pour tous
+              <input id="bulkTokenLimit" type="number" min="1" placeholder="Ex: 100000" />
+            </label>
+            <div class="buttons">
+              <button class="secondary" type="button" id="applyTokenLimitAllBtn">Appliquer token limit a tous</button>
+              <button class="secondary" type="button" id="resetAllTokenUsedBtn">Reset token utilises (tous)</button>
+            </div>
+          </div>
+          <div class="status" id="status"></div>
+        </form>
+      </aside>
+
+      <main class="panel">
+        <h2>Tableau de bord tokens par etudiant</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>API key</th>
+                <th>Tokens utilises</th>
+                <th>Limite / semaine</th>
+                <th>Restant</th>
+                <th>Consommation</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const statusEl = document.getElementById('status');
+    const rowsEl = document.getElementById('userRows');
+    const statsEl = document.getElementById('stats');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const importBtn = document.getElementById('importBtn');
+    const downloadTemplateBtn = document.getElementById('downloadTemplateBtn');
+    const csvFileInput = document.getElementById('csvFile');
+    const resetAllTokenUsedBtn = document.getElementById('resetAllTokenUsedBtn');
+    const applyTokenLimitAllBtn = document.getElementById('applyTokenLimitAllBtn');
+    const bulkTokenLimitInput = document.getElementById('bulkTokenLimit');
+
+    let users = [];
+    let editingApiKey = null;
+
+    // ---- Test de l'IA ----
+    const testIaBtn = document.getElementById('testIaBtn');
+    const iaVerdictEl = document.getElementById('iaVerdict');
+    const iaReportEl = document.getElementById('iaReport');
+
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function formatMs(ms) {
+      if (ms === undefined || ms === null) return '—';
+      if (ms < 1000) return `${ms} ms`;
+      if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`;
+      const min = Math.floor(ms / 60000);
+      return `${min} min ${Math.round((ms % 60000) / 1000)} s`;
+    }
+
+    function iaItem(label, value, extraClass = '') {
+      return `<div class="ia-item ${extraClass}"><div class="label">${escapeHtml(label)}</div><div class="value ${extraClass === 'wide answer' ? 'answer' : ''}">${value}</div></div>`;
+    }
+
+    function renderIaReport(r) {
+      const chat = r.chat || {};
+      const models = r.models || {};
+      const usage = chat.usage || {};
+
+      let verdictClass = 'ok';
+      let verdict = `✅ L'IA fonctionne (réponse complète en ${formatMs(chat.totalMs)}).`;
+      if (!r.apiKeyConfigured) {
+        verdictClass = 'ko';
+        verdict = '❌ Clef romeogate absente : renseignez LLM_API_KEY dans .env.';
+      } else if (!chat.ok) {
+        verdictClass = 'ko';
+        verdict = `❌ L'IA ne répond pas correctement${chat.status ? ` (HTTP ${chat.status})` : ''} : ${escapeHtml(chat.error || 'erreur inconnue')}`;
+      } else if (chat.firstTokenMs > 30000) {
+        verdictClass = 'slow';
+        verdict = `⚠️ L'IA fonctionne mais a mis ${formatMs(chat.firstTokenMs)} à démarrer (modèle sans doute froid). Les prochaines requêtes devraient être rapides.`;
+      }
+      iaVerdictEl.className = `ia-verdict ${verdictClass}`;
+      iaVerdictEl.innerHTML = verdict;
+
+      const modelsValue = models.ok
+        ? `✅ ${formatMs(models.ms)} · ${models.count} modèle(s)${models.modelListed === false ? ' · ⚠️ modèle configuré absent de la liste' : ''}`
+        : `❌ ${escapeHtml(models.error || `HTTP ${models.status}`)}`;
+
+      const items = [
+        iaItem('Modèle demandé', escapeHtml(chat.requestedModel || '—')),
+        iaItem('Modèle qui a répondu', escapeHtml(chat.model || '—')),
+        iaItem('Connexion romeogate (/models)', modelsValue),
+        iaItem('Premier signe de vie', formatMs(chat.firstTokenMs)),
+        iaItem('Début de la réponse', formatMs(chat.firstContentMs)),
+        iaItem('Temps total', formatMs(chat.totalMs)),
+        iaItem('Vitesse', chat.tokensPerSecond ? `${chat.tokensPerSecond} tokens/s` : '—'),
+        iaItem('Tokens (question / réponse / total)', usage.total_tokens !== undefined
+          ? `${usage.prompt_tokens ?? '?'} / ${usage.completion_tokens ?? '?'} / ${usage.total_tokens}`
+          : '—'),
+        iaItem('Raisonnement', usage.completion_tokens_details?.reasoning_tokens
+          ? `oui (${usage.completion_tokens_details.reasoning_tokens} tokens)`
+          : (chat.reasoningChars ? `oui (${chat.reasoningChars} caractères)` : (chat.ok ? 'non visible' : '—'))),
+        iaItem('Testé le', escapeHtml(new Date(r.testedAt).toLocaleString('fr-FR'))),
+        iaItem('Serveur amont', escapeHtml(r.upstream || '—'), 'wide'),
+        iaItem(`Question : « ${r.prompt || ''} »`, chat.answer ? escapeHtml(chat.answer) : '—', 'wide answer')
+      ];
+      iaReportEl.innerHTML = items.join('');
+    }
+
+    testIaBtn.addEventListener('click', async () => {
+      testIaBtn.disabled = true;
+      iaReportEl.innerHTML = '';
+      const started = Date.now();
+      iaVerdictEl.className = 'ia-verdict wait';
+      const tick = () => {
+        iaVerdictEl.textContent = `⏳ Test en cours… ${formatMs(Date.now() - started)}`;
+      };
+      tick();
+      const timer = setInterval(tick, 1000);
+      try {
+        const response = await fetch('/admin/test-ia', { method: 'POST' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        renderIaReport(await response.json());
+      } catch (error) {
+        iaVerdictEl.className = 'ia-verdict ko';
+        iaVerdictEl.textContent = `❌ Test impossible : ${error.message}`;
+      } finally {
+        clearInterval(timer);
+        testIaBtn.disabled = false;
+      }
+    });
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.style.color = isError ? 'var(--danger)' : 'var(--muted)';
+    }
+
+    function ratioClass(percent) {
+      if (percent >= 90) return 'danger';
+      if (percent >= 70) return 'warn';
+      return 'ok';
+    }
+
+    function renderStats(data) {
+      statsEl.innerHTML = `
+        <article class="card"><div class="label">Etudiants</div><div class="value">${data.totalStudents}</div></article>
+        <article class="card"><div class="label">Tokens utilises</div><div class="value">${data.totalTokenUsed}</div></article>
+        <article class="card"><div class="label">Token limit global</div><div class="value">${data.totalTokenLimit}</div></article>
+        <article class="card"><div class="label">Restant global</div><div class="value">${data.totalRemaining}</div></article>
+        <article class="card"><div class="label">Prochaine remise a zero</div><div class="value" style="font-size:1.15rem">${formatResetDate(data.nextQuotaReset)}</div></article>
+      `;
+    }
+
+    function formatResetDate(iso) {
+      if (!iso) return '-';
+      return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function resetForm() {
+      form.reset();
+      document.getElementById('tokenUsed').value = 0;
+      editingApiKey = null;
+      submitBtn.textContent = 'Ajouter';
+      cancelBtn.hidden = true;
+    }
+
+    function fillForm(user) {
+      document.getElementById('name').value = user.name;
+      document.getElementById('apiKey').value = user.apiKey;
+      document.getElementById('tokenLimit').value = user.tokenLimit;
+      document.getElementById('tokenUsed').value = user.tokenUsed;
+      editingApiKey = user.apiKey;
+      submitBtn.textContent = 'Sauvegarder';
+      cancelBtn.hidden = false;
+      setStatus(`Edition de ${user.name}`);
+    }
+
+    function renderRows() {
+      rowsEl.innerHTML = users.map((user) => {
+        const remaining = user.tokenLimit - user.tokenUsed;
+        const ratio = user.tokenLimit > 0 ? Math.min(100, Math.round((user.tokenUsed / user.tokenLimit) * 100)) : 0;
+        const cls = ratioClass(ratio);
+
+        return `
+          <tr>
+            <td>${user.name}</td>
+            <td><span class="api-key" data-full="${user.apiKey}" title="Laisser la souris 5 s pour afficher la clef">${maskKey(user.apiKey)}</span></td>
+            <td>${user.tokenUsed}</td>
+            <td>${user.tokenLimit}</td>
+            <td>${remaining}</td>
+            <td><span class="badge ${cls}">${ratio}%</span></td>
+            <td>
+              <div class="actions">
+                <button class="edit" data-action="edit" data-key="${user.apiKey}">Modifier</button>
+                <button class="delete" data-action="delete" data-key="${user.apiKey}">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      rowsEl.querySelectorAll('.api-key').forEach(attachKeyReveal);
+    }
+
+    // Masque la clef : seuls les 2 premiers et 2 derniers caracteres restent visibles.
+    function maskKey(key) {
+      if (key.length <= 4) return '*'.repeat(key.length);
+      return key.slice(0, 2) + '*'.repeat(key.length - 4) + key.slice(-2);
+    }
+
+    // Affiche la clef complete apres 5 s de survol, la remasque des que la souris sort.
+    function attachKeyReveal(el) {
+      let timer = null;
+      el.addEventListener('mouseenter', () => {
+        el.classList.add('pending');
+        timer = setTimeout(() => {
+          el.textContent = el.dataset.full;
+          el.classList.remove('pending');
+          el.classList.add('revealed');
+        }, 5000);
+      });
+      el.addEventListener('mouseleave', () => {
+        clearTimeout(timer);
+        el.textContent = maskKey(el.dataset.full);
+        el.classList.remove('pending', 'revealed');
+      });
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/admin/dashboard');
+      if (!res.ok) {
+        throw new Error('Impossible de charger le dashboard');
+      }
+      const data = await res.json();
+      users = data.users;
+      renderStats(data);
+      renderRows();
+      return data;
+    }
+
+    async function createUser(payload) {
+      const res = await fetch('/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur creation utilisateur');
+      return data;
+    }
+
+    async function updateUser(apiKey, payload) {
+      const res = await fetch(`/admin/users/${encodeURIComponent(apiKey)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur modification utilisateur');
+      return data;
+    }
+
+    async function deleteUser(apiKey) {
+      const res = await fetch(`/admin/users/${encodeURIComponent(apiKey)}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur suppression utilisateur');
+      return data;
+    }
+
+    async function importUsersCsv(csvText) {
+      const res = await fetch('/admin/users/import-csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/csv' },
+        body: csvText
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur import CSV');
+      return data;
+    }
+
+    async function resetAllTokenUsed() {
+      const res = await fetch('/admin/bulk/reset-token-used', {
+        method: 'POST'
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur reset tokens');
+      return data;
+    }
+
+    async function updateAllTokenLimit(tokenLimit) {
+      const res = await fetch('/admin/bulk/token-limit-all', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tokenLimit })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur mise a jour token limit global');
+      return data;
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Impossible de lire le fichier'));
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        apiKey: document.getElementById('apiKey').value.trim(),
+        tokenLimit: Number(document.getElementById('tokenLimit').value),
+        tokenUsed: Number(document.getElementById('tokenUsed').value)
+      };
+
+      try {
+        if (editingApiKey) {
+          await updateUser(editingApiKey, payload);
+          setStatus('Utilisateur modifie avec succes');
+        } else {
+          const created = await createUser(payload);
+          setStatus(`Utilisateur ajoute: ${created.user.apiKey}`);
+        }
+        resetForm();
+        await loadDashboard();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      resetForm();
+      setStatus('Edition annulee');
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      try {
+        await loadDashboard();
+        setStatus('Donnees actualisees');
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    downloadTemplateBtn.addEventListener('click', () => {
+      window.location.href = '/admin/users/template.csv';
+    });
+
+    importBtn.addEventListener('click', async () => {
+      const file = csvFileInput.files && csvFileInput.files[0];
+      if (!file) {
+        setStatus('Selectionnez un fichier CSV a importer', true);
+        return;
+      }
+
+      try {
+        const csvText = await readFileAsText(file);
+        const result = await importUsersCsv(csvText);
+        await loadDashboard();
+        csvFileInput.value = '';
+
+        let message = `Import termine: ${result.imported} ajoutes, ${result.skipped} ignores`;
+        if (result.errors && result.errors.length > 0) {
+          message += ` | Erreurs: ${result.errors.slice(0, 2).join(' ; ')}`;
+        }
+        setStatus(message, result.errors && result.errors.length > 0);
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    resetAllTokenUsedBtn.addEventListener('click', async () => {
+      const ok = confirm('Reset les tokens utilises de tous les utilisateurs ?');
+      if (!ok) return;
+
+      try {
+        const result = await resetAllTokenUsed();
+        await loadDashboard();
+        setStatus(`Reset effectue pour ${result.updated} utilisateurs`);
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    applyTokenLimitAllBtn.addEventListener('click', async () => {
+      const limitValue = Number(bulkTokenLimitInput.value);
+      if (!Number.isFinite(limitValue) || limitValue <= 0) {
+        setStatus('Saisissez un token limit valide (> 0)', true);
+        return;
+      }
+
+      const ok = confirm(`Appliquer token limit=${Math.floor(limitValue)} a tous les utilisateurs ?`);
+      if (!ok) return;
+
+      try {
+        const result = await updateAllTokenLimit(limitValue);
+        await loadDashboard();
+        setStatus(`Token limit global applique: ${result.tokenLimit} (${result.updated} utilisateurs)`);
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    rowsEl.addEventListener('click', async (event) => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const apiKey = btn.dataset.key;
+      const action = btn.dataset.action;
+      const user = users.find((u) => u.apiKey === apiKey);
+      if (!user) return;
+
+      if (action === 'edit') {
+        fillForm(user);
+        return;
+      }
+
+      if (action === 'delete') {
+        const ok = confirm(`Supprimer ${user.name} ?`);
+        if (!ok) return;
+
+        try {
+          await deleteUser(apiKey);
+          if (editingApiKey === apiKey) {
+            resetForm();
+          }
+          await loadDashboard();
+          setStatus('Utilisateur supprime');
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      }
+    });
+
+    (async () => {
+      try {
+        await loadDashboard();
+        setStatus('Interface prete');
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    })();
+  </script>
+</body>
+</html>

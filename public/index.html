@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serveur IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e293b;
+      --panel: rgba(15, 23, 42, 0.72);
+      --panel-strong: rgba(15, 23, 42, 0.92);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --brand: #22d3ee;
+      --brand-2: #14b8a6;
+      --danger: #fb7185;
+      --ok: #34d399;
+      --warning: #f59e0b;
+      --code-bg: rgba(2, 6, 23, 0.7);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(34, 211, 238, 0.24), transparent 60%),
+        radial-gradient(1000px 500px at 90% 0%, rgba(20, 184, 166, 0.18), transparent 55%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      background-attachment: fixed;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(8px);
+      min-width: 0;
+    }
+
+    .hero { animation: rise 550ms ease; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      letter-spacing: 0.02em;
+    }
+
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    h3 { margin: 18px 0 8px; font-size: 1rem; color: var(--brand); }
+
+    p { margin: 0 0 10px; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 1.05rem; }
+    .muted { color: var(--muted); }
+
+    .facts {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-top: 18px;
+    }
+
+    .fact {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .fact .label { color: var(--muted); font-size: 0.85rem; }
+    .fact .value { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1px 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .code-block { position: relative; margin: 8px 0 14px; }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+    .copy {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid var(--line);
+      background: #1e293b;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .copy:hover { border-color: var(--brand); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab[aria-selected="true"] {
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      color: #062c2f;
+      border-color: transparent;
+    }
+
+    .tab-panel[hidden] { display: none; }
+
+    .warning {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 12px;
+      color: #fcd34d;
+    }
+
+    ol, ul { padding-left: 22px; margin: 0 0 10px; }
+    li { margin-bottom: 6px; }
+
+    .quota-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .quota-form input {
+      flex: 1 1 220px;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.6);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+    }
+
+    .quota-form input:focus { outline: 1px solid var(--brand); border-color: var(--brand); }
+
+    .primary {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      color: #062c2f;
+    }
+
+    .quota-result { margin-top: 14px; }
+    .quota-result[hidden] { display: none; }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width 400ms ease; }
+    .bar.warn > div { background: var(--warning); }
+    .bar.danger > div { background: var(--danger); }
+
+    .error { color: var(--danger); }
+
+    .callout {
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .callout h2 { color: var(--brand); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 4px 0 8px; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Serveur IA</h1>
+      <p class="subtitle">Un modèle de langage hébergé à l'université, accessible pour vos projets et TP avec votre clef API personnelle.</p>
+
+      <div class="facts">
+        <div class="fact"><div class="label">Modèle</div><div class="value">Qwen 3.8 27B</div></div>
+        <div class="fact"><div class="label">Capacités</div><div class="value">Texte, images, appels d'outils</div></div>
+        <div class="fact"><div class="label">Format d'API</div><div class="value">Compatible OpenAI</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>C'est quoi ce serveur ?</h2>
+      <p>Ce serveur est une passerelle vers le modèle <strong>Qwen 3.8 27B</strong>, mis à disposition par la plateforme IA de l'Université de Reims Champagne-Ardenne (romeogate).</p>
+      <p>Il parle le même « langage » que l'API d'OpenAI (route <code>/v1/chat/completions</code>) : la plupart des bibliothèques et exemples écrits pour ChatGPT fonctionnent en changeant simplement l'adresse et la clef.</p>
+      <p class="muted">C'est un modèle qui « réfléchit » avant de répondre : il est plus pertinent sur les problèmes complexes, mais cette réflexion consomme aussi des tokens de votre quota.</p>
+    </section>
+
+    <section>
+      <h2>Comment l'utiliser</h2>
+      <ol>
+        <li>Envoyez vos requêtes à l'adresse <code class="base-url">http://localhost:3000/v1/chat/completions</code> en <code>POST</code>.</li>
+        <li>Ajoutez votre clef dans l'en-tête HTTP <code>Authorization: Bearer VOTRE_CLEF</code> (format standard OpenAI) ou, au choix, dans l'en-tête <code>x-api-key</code>.</li>
+        <li>Le champ <code>model</code> est facultatif : par défaut, Qwen 3.8 27B est utilisé.</li>
+      </ol>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="curl">curl</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="python">Python</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="js">JavaScript (Node.js)</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="php">PHP</button>
+      </div>
+
+      <div class="tab-panel" data-panel="curl">
+        <div class="code-block"><button class="copy">Copier</button><pre><code>curl <span class="base-url">http://localhost:3000</span>/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer VOTRE_CLEF" \
+  -d '{
+    "messages": [{"role": "user", "content": "Explique-moi ce qu'\''est une API REST"}]
+  }'</code></pre></div>
+      </div>
+
+      <div class="tab-panel" data-panel="python" hidden>
+        <p class="muted">Avec la bibliothèque officielle <code>openai</code> (<code>pip install openai</code>) :</p>
+        <div class="code-block"><button class="copy">Copier</button><pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="<span class="base-url">http://localhost:3000</span>/v1",
+    api_key="VOTRE_CLEF",
+)
+
+reponse = client.chat.completions.create(
+    model="ilaas/qwen-3.8-27b",
+    messages=[{"role": "user", "content": "Donne-moi 3 idées de projet web"}],
+)
+print(reponse.choices[0].message.content)</code></pre></div>
+      </div>
+
+      <div class="tab-panel" data-panel="js" hidden>
+        <p class="warning">⚠️ <strong>Uniquement côté serveur, avec Node.js.</strong> N'utilisez jamais ce code dans une page web : n'importe quel visiteur pourrait lire votre clef dans le code source de la page et consommer votre quota.</p>
+        <div class="code-block"><button class="copy">Copier</button><pre><code>// ==========================================================================
+// ⚠️  À UTILISER UNIQUEMENT EN NODE.JS (côté serveur), JAMAIS DANS UNE PAGE WEB !
+//
+//     Votre clef d'API doit rester SECRÈTE : dans une page web, elle serait
+//     visible par tous les visiteurs (code source, outils de développement…)
+//     et n'importe qui pourrait l'utiliser à votre place.
+//
+//     Bonne pratique : stockez-la dans une variable d'environnement
+//     (fichier .env, jamais publié sur GitHub) et lisez-la avec process.env.
+// ==========================================================================
+
+const reponse = await fetch("<span class="base-url">http://localhost:3000</span>/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer VOTRE_CLEF",
+  },
+  body: JSON.stringify({
+    messages: [{ role: "user", content: "Corrige ce code : console.log('bonjour'" }],
+  }),
+});
+
+const data = await reponse.json();
+console.log(data.choices[0].message.content);</code></pre></div>
+      </div>
+
+      <div class="tab-panel" data-panel="php" hidden>
+        <p class="muted">Avec l'extension cURL de PHP, incluse dans la plupart des installations :</p>
+        <div class="code-block"><button class="copy">Copier</button><pre><code>&lt;?php
+// La clef reste côté serveur : elle n'est jamais envoyée au navigateur du visiteur.
+$clef = "VOTRE_CLEF"; // idéalement : getenv("CLEF_API_IA")
+
+$ch = curl_init("<span class="base-url">http://localhost:3000</span>/v1/chat/completions");
+curl_setopt_array($ch, [
+    CURLOPT_POST           => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER     => [
+        "Content-Type: application/json",
+        "Authorization: Bearer $clef",
+    ],
+    CURLOPT_POSTFIELDS     => json_encode([
+        "messages" => [
+            ["role" => "user", "content" => "Écris une fonction PHP qui vérifie un email"],
+        ],
+    ]),
+]);
+
+$reponse = curl_exec($ch);
+if ($reponse === false) {
+    die("Erreur réseau : " . curl_error($ch));
+}
+
+$data = json_decode($reponse, true);
+if (isset($data["error"])) {
+    die("Erreur : " . $data["error"]);
+}
+echo $data["choices"][0]["message"]["content"];</code></pre></div>
+      </div>
+
+      <h3>Bon à savoir</h3>
+      <ul>
+        <li><strong>Streaming</strong> : ajoutez <code>"stream": true</code> pour recevoir la réponse au fur et à mesure.</li>
+        <li><strong>Images</strong> : le modèle sait lire des images, envoyées au format <code>image_url</code> d'OpenAI.</li>
+        <li><strong>Gardez votre clef pour vous</strong> : ne la publiez pas sur GitHub ni dans du code côté navigateur mis en ligne. Toute utilisation est décomptée de <em>votre</em> quota.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Utiliser le serveur dans VS Code</h2>
+      <p>Le serveur fonctionne avec les extensions qui acceptent un fournisseur « compatible OpenAI ». Trois informations suffisent :</p>
+      <ul>
+        <li><strong>Adresse (URL de base)</strong> : <code class="base-url">http://localhost:3000/v1</code></li>
+        <li><strong>Modèle</strong> : <code>ilaas/qwen-3.8-27b</code></li>
+        <li><strong>Clef API</strong> : votre clef personnelle</li>
+      </ul>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="copilot">Chat de VS Code (Copilot)</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="continue">Continue</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="autres">Autres extensions</button>
+      </div>
+
+      <div class="tab-panel" data-panel="copilot">
+        <ol style="margin-top:14px">
+          <li>Ouvrez la vue <strong>Chat</strong> de VS Code, puis le <strong>sélecteur de modèle</strong> (en bas de la zone de saisie) → <strong>Gérer les modèles…</strong></li>
+          <li>Ajoutez un fournisseur <strong>compatible OpenAI</strong> (« OpenAI Compatible » / « Custom endpoint »).</li>
+          <li>Renseignez l'adresse, le modèle et votre clef : VS Code la stocke de façon sécurisée.</li>
+          <li>Sélectionnez ensuite « Qwen 3.8 (IUT) » dans le sélecteur de modèle du chat.</li>
+        </ol>
+        <p class="muted">La configuration obtenue ressemble à ceci (vous pouvez aussi la coller directement dans le fichier de configuration des modèles) :</p>
+        <div class="code-block"><button class="copy">Copier</button><pre><code>{
+  "name": "Serveur IA IUT",
+  "vendor": "customendpoint",
+  "apiKey": "VOTRE_CLEF",
+  "apiType": "chat-completions",
+  "models": [
+    {
+      "id": "ilaas/qwen-3.8-27b",
+      "name": "Qwen 3.8 (IUT)",
+      "url": "<span class="base-url">http://localhost:3000</span>/v1",
+      "toolCalling": true,
+      "vision": true,
+      "maxInputTokens": 64000,
+      "maxOutputTokens": 8000
+    }
+  ]
+}</code></pre></div>
+        <p class="muted">Les noms des menus peuvent légèrement varier selon votre version de VS Code.</p>
+      </div>
+
+      <div class="tab-panel" data-panel="continue" hidden>
+        <ol style="margin-top:14px">
+          <li>Installez l'extension <strong>Continue</strong> depuis le marketplace de VS Code.</li>
+          <li>Ouvrez sa configuration : icône ⚙️ dans le panneau Continue, ou le fichier <code>~/.continue/config.yaml</code>.</li>
+          <li>Ajoutez le modèle ci-dessous dans la liste <code>models</code>, puis sélectionnez-le dans le panneau Continue.</li>
+        </ol>
+        <div class="code-block"><button class="copy">Copier</button><pre><code>name: Mon assistant
+version: 1.0.0
+schema: v1
+models:
+  - name: Qwen 3.8 (IUT)
+    provider: openai
+    model: ilaas/qwen-3.8-27b
+    apiBase: <span class="base-url">http://localhost:3000</span>/v1
+    apiKey: VOTRE_CLEF
+    roles:
+      - chat
+      - edit
+      - apply</code></pre></div>
+        <p class="muted">Évitez de lui donner le rôle <code>autocomplete</code> : la complétion automatique envoie une requête à chaque frappe et viderait votre quota en quelques minutes.</p>
+      </div>
+
+      <div class="tab-panel" data-panel="autres" hidden>
+        <p style="margin-top:14px">Cline, Roo Code, Kilo Code, Cursor… : choisissez le fournisseur <strong>« OpenAI Compatible »</strong> et renseignez les trois informations ci-dessus (adresse, modèle, clef).</p>
+      </div>
+
+      <p class="warning">⚠️ Les modes <strong>agent</strong> (qui lisent vos fichiers et enchaînent les actions) envoient beaucoup de contexte à chaque étape : une seule tâche peut consommer plusieurs dizaines de milliers de tokens. Surveillez votre quota avec le formulaire ci-dessous.</p>
+    </section>
+
+    <section>
+      <h2>Limites de tokens</h2>
+      <p>Un <strong>token</strong> est un morceau de mot (environ ¾ de mot en français). Chaque requête consomme les tokens de votre question <em>et</em> ceux de la réponse.</p>
+      <ul>
+        <li>Chaque clef dispose d'un <strong>quota hebdomadaire</strong> (200 000 tokens par défaut, de quoi tenir de nombreux échanges).</li>
+        <li>Le compteur est <strong>remis à zéro chaque vendredi à 20h</strong>.</li>
+        <li>Dans une conversation, tout l'historique est renvoyé à chaque message : plus elle est longue, plus chaque message coûte cher. Repartez d'une nouvelle conversation quand vous changez de sujet.</li>
+        <li>Les agents de code (dans VS Code par exemple) envoient beaucoup de contexte à chaque requête et consomment vite le quota.</li>
+        <li>Quand le quota est épuisé, le serveur répond avec une erreur <code>403</code> jusqu'à la prochaine remise à zéro.</li>
+      </ul>
+
+      <h3>Vérifier mon quota</h3>
+      <p class="muted">Votre clef sert uniquement à interroger le serveur, elle n'est enregistrée nulle part.</p>
+      <form class="quota-form" id="quotaForm">
+        <input id="quotaKey" type="password" placeholder="Votre clef API" autocomplete="off" required aria-label="Votre clef API" />
+        <button class="primary" type="submit">Vérifier</button>
+      </form>
+      <div class="quota-result" id="quotaResult" hidden></div>
+      <p class="muted" style="margin-top:12px">En ligne de commande : <code>curl -H "Authorization: Bearer VOTRE_CLEF" <span class="base-url">http://localhost:3000</span>/quota</code></p>
+    </section>
+
+    <section class="callout">
+      <h2>Pas encore de clef API ?</h2>
+      <p>Les clefs sont attribuées individuellement par l'équipe pédagogique. Rapprochez-vous de <strong>vos enseignants</strong> pour faire une demande de clef : ils pourront vous en créer une et ajuster votre quota si votre projet le nécessite.</p>
+    </section>
+
+    <footer>Serveur IA · passerelle vers romeogate, Université de Reims Champagne-Ardenne</footer>
+  </div>
+
+  <script>
+    // Adresse reelle du serveur dans tous les exemples.
+    const origin = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000';
+    document.querySelectorAll('.base-url').forEach((el) => {
+      el.textContent = el.textContent.replace('http://localhost:3000', origin);
+    });
+
+    // Onglets : chaque section a son propre groupe d'onglets, independant des autres.
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const section = tab.closest('section');
+        section.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        section.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+        });
+      });
+    });
+
+    // Boutons copier.
+    document.querySelectorAll('.copy').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.parentElement.querySelector('code').textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copié !';
+        } catch {
+          btn.textContent = 'Échec';
+        }
+        setTimeout(() => { btn.textContent = 'Copier'; }, 1500);
+      });
+    });
+
+    // Verification du quota.
+    const quotaForm = document.getElementById('quotaForm');
+    const quotaResult = document.getElementById('quotaResult');
+    const fmt = (n) => Number(n).toLocaleString('fr-FR');
+
+    quotaForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const key = document.getElementById('quotaKey').value.trim();
+      quotaResult.hidden = false;
+      quotaResult.textContent = 'Vérification…';
+      quotaResult.className = 'quota-result';
+
+      try {
+        const res = await fetch('/quota', { headers: { 'x-api-key': key } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erreur inconnue');
+
+        const percent = data.tokenLimit > 0 ? Math.min(100, Math.round((data.tokenUsed / data.tokenLimit) * 100)) : 0;
+        const level = percent >= 90 ? 'danger' : percent >= 70 ? 'warn' : '';
+        const reset = data.resetAt
+          ? new Date(data.resetAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+          : 'vendredi à 20h';
+
+        quotaResult.innerHTML = `
+          <p><strong class="q-name"></strong></p>
+          <div class="bar ${level}"><div style="width:${percent}%"></div></div>
+          <p>${fmt(data.tokenUsed)} / ${fmt(data.tokenLimit)} tokens utilisés (${percent} %) · <strong>${fmt(data.remaining)}</strong> restants</p>
+          <p class="muted">Prochaine remise à zéro : ${reset}</p>
+        `;
+        quotaResult.querySelector('.q-name').textContent = data.name;
+      } catch (error) {
+        quotaResult.textContent = error.message === 'API key invalide' ? 'Clef API inconnue.' : `Erreur : ${error.message}`;
+        quotaResult.className = 'quota-result error';
+      }
+    });
+  </script>
+</body>
+</html>
